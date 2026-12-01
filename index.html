@@ -1,211 +1,219 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VARELON - World Clock & Mercados</title>
 <style>
-  :root {
-    --bg: #080808;
-    --panel: #111111;
-    --border: #1e1e1e;
-    --brand: #f97316;
-    --text: #ffffff;
-    --muted: #8e8e8e;
-  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'Segoe UI', Arial, sans-serif;
-    background-color: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
+  html, body {
+    background-color: #080808;
+    color: #ffffff;
+    font-family: Arial, Helvetica, sans-serif;
     width: 100%;
+    height: 100%;
     overflow-x: hidden;
   }
   #screen-wrapper {
-    min-height: 100vh;
     width: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 20px 32px;
-    gap: 18px;
-    transition: transform 2s ease-in-out;
+    min-height: 100%;
+    padding: 18px 26px;
+    background-color: #080808;
   }
-  header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 14px;
+  .header-table {
+    display: table;
+    width: 100%;
+    border-bottom: 1px solid #222222;
+    padding-bottom: 12px;
+    margin-bottom: 18px;
   }
-  .brand-area { display: flex; align-items: center; gap: 20px; }
-  .logo-box { display: flex; align-items: center; gap: 12px; }
+  .header-left {
+    display: table-cell;
+    vertical-align: middle;
+    text-align: left;
+  }
+  .header-right {
+    display: table-cell;
+    vertical-align: middle;
+    text-align: right;
+  }
   .brand-text {
     font-size: 34px;
-    font-weight: 900;
-    letter-spacing: 6px;
-    color: var(--brand);
+    font-weight: bold;
+    letter-spacing: 5px;
+    color: #f97316;
+    vertical-align: middle;
+    margin-left: 10px;
   }
   .tagline {
     font-size: 14px;
-    color: var(--muted);
+    color: #999999;
     text-transform: uppercase;
     letter-spacing: 1.5px;
-    border-left: 1px solid var(--border);
-    padding-left: 16px;
+    border-left: 1px solid #333333;
+    padding-left: 14px;
+    margin-left: 14px;
+    vertical-align: middle;
   }
-  .live-indicator {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    padding: 7px 15px;
+  .live-badge {
+    display: inline-block;
+    background-color: #141414;
+    border: 1px solid #2a2a2a;
+    padding: 7px 16px;
     border-radius: 20px;
     font-size: 13px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    color: #d4d4d4;
+    font-weight: bold;
+    color: #e5e5e5;
   }
   .live-dot {
+    display: inline-block;
     width: 9px;
     height: 9px;
-    background-color: var(--brand);
+    background-color: #f97316;
     border-radius: 50%;
+    margin-right: 6px;
   }
-  .clocks-container {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(220px, 1fr));
-    gap: 20px;
+  .cards-table {
+    display: table;
     width: 100%;
+    table-layout: fixed;
+    border-spacing: 16px 0;
+    margin-left: -16px;
+    margin-right: -16px;
   }
-  .clock-card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-top: 3px solid var(--brand);
+  .card-cell {
+    display: table-cell;
+    vertical-align: top;
+    background-color: #111111;
+    border: 1px solid #222222;
+    border-top: 4px solid #f97316;
     border-radius: 12px;
-    padding: 18px 14px;
+    padding: 16px 10px;
     text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    transition: border-color 0.3s ease, box-shadow 0.3s ease;
-  }
-  @keyframes pulseWarning {
-    0% { border-color: #f97316; box-shadow: 0 0 8px rgba(249, 115, 22, 0.25); }
-    50% { border-color: #facc15; box-shadow: 0 0 24px rgba(250, 204, 21, 0.75); }
-    100% { border-color: #f97316; box-shadow: 0 0 8px rgba(249, 115, 22, 0.25); }
   }
   .card-alert-15 {
-    animation: pulseWarning 1.5s infinite ease-in-out;
-    border-width: 2px;
+    border: 3px solid #facc15;
+    background-color: #1c1608;
   }
-  .country-header {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
+  .country-row {
     margin-bottom: 4px;
   }
   .flag-icon {
     width: 30px;
     height: 20px;
-    border-radius: 3px;
-    flex-shrink: 0;
+    vertical-align: middle;
+    margin-right: 6px;
+    border-radius: 2px;
   }
-  .country-title { font-size: 19px; font-weight: 800; color: var(--brand); text-transform: uppercase; letter-spacing: 0.5px; }
-  .city-name { font-size: 14px; color: var(--muted); margin-bottom: 12px; font-weight: 600; }
-  canvas {
-    border-radius: 50%;
+  .country-title {
+    font-size: 19px;
+    font-weight: bold;
+    color: #f97316;
+    text-transform: uppercase;
+    vertical-align: middle;
+  }
+  .city-name {
+    font-size: 14px;
+    color: #999999;
     margin-bottom: 12px;
+    font-weight: bold;
+  }
+  canvas {
+    display: block;
+    margin: 0 auto 12px auto;
+    border-radius: 50%;
   }
   .digital-time {
-    font-size: 42px;
-    font-weight: 900;
-    letter-spacing: 1.5px;
-    font-variant-numeric: tabular-nums;
-    margin-bottom: 2px;
+    font-size: 40px;
+    font-weight: bold;
+    letter-spacing: 1px;
     color: #ffffff;
+    margin-bottom: 4px;
   }
-  .date-text { font-size: 14px; color: var(--muted); margin-bottom: 12px; }
-  .badges-row { display: flex; flex-direction: column; gap: 8px; width: 100%; align-items: center; }
-  .day-night-badge {
-    font-size: 12px;
-    font-weight: 800;
-    padding: 4px 14px;
-    border-radius: 20px;
-    text-transform: uppercase;
-  }
-  .is-day { background: #fef08a; color: #713f12; }
-  .is-night { background: #1a1a1a; color: #fdba74; border: 1px solid #333333; }
-  .market-badge {
+  .date-text {
     font-size: 14px;
-    font-weight: 900;
-    padding: 9px 8px;
+    color: #999999;
+    margin-bottom: 12px;
+  }
+  .day-night-badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 4px 14px;
+    border-radius: 14px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .is-day { background-color: #fef08a; color: #713f12; }
+  .is-night { background-color: #1f1f1f; color: #fdba74; border: 1px solid #444444; }
+  .market-badge {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    padding: 9px 6px;
     border-radius: 8px;
     width: 94%;
-    letter-spacing: 0.4px;
+    margin: 0 auto 8px auto;
     text-transform: uppercase;
+    color: #ffffff;
   }
-  .market-open { background: #16a34a; color: #ffffff; }
-  .market-pre { background: #d97706; color: #ffffff; }
-  .market-after { background: #0284c7; color: #ffffff; }
-  .market-closed { background: #991b1b; color: #ffffff; }
+  .market-open { background-color: #16a34a; }
+  .market-pre { background-color: #d97706; }
+  .market-after { background-color: #0284c7; }
+  .market-closed { background-color: #991b1b; }
   .countdown-box {
+    display: block;
     font-size: 13px;
-    font-weight: 700;
+    font-weight: bold;
     color: #d4d4d4;
-    background: #171717;
-    border: 1px solid #262626;
-    padding: 6px 8px;
+    background-color: #181818;
+    border: 1px solid #2b2b2b;
+    padding: 6px 6px;
     border-radius: 6px;
     width: 94%;
-    font-variant-numeric: tabular-nums;
+    margin: 0 auto;
   }
   .countdown-urgent {
-    background: #422006;
+    background-color: #422006;
     color: #fde047;
     border: 1px solid #facc15;
-    font-weight: 900;
   }
-  footer {
-    display: flex;
-    justify-content: space-between;
+  .footer-table {
+    display: table;
+    width: 100%;
+    border-top: 1px solid #222222;
+    padding-top: 10px;
+    margin-top: 18px;
     font-size: 13px;
-    color: #666666;
-    border-top: 1px solid var(--border);
-    padding-top: 12px;
-    margin-top: auto;
+    color: #777777;
   }
+  .footer-left { display: table-cell; text-align: left; }
+  .footer-right { display: table-cell; text-align: right; }
 </style>
 </head>
 <body>
 <div id="screen-wrapper">
 
-<header>
-  <div class="brand-area">
-    <div class="logo-box">
-      <svg width="42" height="38" viewBox="0 0 100 90" fill="none" xmlns="http://w3.org">
-        <path d="M50 38L66 20L84 40L50 84L16 40L34 20L50 38Z" fill="#f97316"/>
-        <path d="M50 38L66 20L50 4L34 20L50 38Z" fill="#f97316"/>
-        <path d="M50 44L62 30L73 43L50 72L27 43L38 30L50 44Z" fill="#080808"/>
-        <path d="M50 35L62 21L50 8L38 21L50 35Z" fill="#f97316"/>
-      </svg>
-      <div class="brand-text">VARELON</div>
-    </div>
-    <div class="tagline">World Clock & Central de Mercados</div>
+  <div class="header-table">
+  <div class="header-left">
+    <svg width="42" height="38" viewBox="0 0 100 90" style="vertical-align: middle;">
+      <path d="M50 38L66 20L84 40L50 84L16 40L34 20L50 38Z" fill="#f97316"/>
+      <path d="M50 38L66 20L50 4L34 20L50 38Z" fill="#f97316"/>
+      <path d="M50 44L62 30L73 43L50 72L27 43L38 30L50 44Z" fill="#080808"/>
+      <path d="M50 35L62 21L50 8L38 21L50 35Z" fill="#f97316"/>
+    </svg>
+    <span class="brand-text">VARELON</span>
+    <span class="tagline">World Clock &amp; Central de Mercados</span>
   </div>
-  <div class="live-indicator">
-    <div class="live-dot"></div>
-    <span>TEMPO REAL</span>
+  <div class="header-right">
+    <div class="live-badge"><span class="live-dot"></span>TEMPO REAL</div>
   </div>
-</header>
+</div>
 
-<div class="clocks-container">
+<div class="cards-table">
   <!-- ESTADOS UNIDOS -->
-  <div class="clock-card" id="card-us">
-    <div class="country-header">
+  <div class="card-cell" id="card-us">
+    <div class="country-row">
       <svg class="flag-icon" viewBox="0 0 60 40">
         <rect width="60" height="40" fill="#b22234"/>
         <path d="M0 4.6H60M0 10.8H60M0 16.9H60M0 23.1H60M0 29.2H60M0 35.4H60" stroke="#fff" stroke-width="3.1"/>
@@ -216,43 +224,39 @@
         <circle cx="9" cy="14.5" r="1.1" fill="#fff"/><circle cx="17" cy="14.5" r="1.1" fill="#fff"/>
         <circle cx="5" cy="18" r="1.1" fill="#fff"/><circle cx="13" cy="18" r="1.1" fill="#fff"/><circle cx="21" cy="18" r="1.1" fill="#fff"/>
       </svg>
-      <div class="country-title">Estados Unidos</div>
+      <span class="country-title">Estados Unidos</span>
     </div>
     <div class="city-name" id="sub-us">Nova York • NYSE</div>
-    <canvas id="canvas-us" width="150" height="150"></canvas>
+    <canvas id="canvas-us" width="145" height="145"></canvas>
     <div class="digital-time" id="time-us">--:--:--</div>
     <div class="date-text" id="date-us">---</div>
-    <div class="badges-row">
-      <div class="day-night-badge" id="badge-us">--</div>
-      <div class="market-badge" id="mkt-us">--</div>
-      <div class="countdown-box" id="cd-us">--</div>
-    </div>
+    <div class="day-night-badge" id="badge-us">--</div>
+    <div class="market-badge" id="mkt-us">--</div>
+    <div class="countdown-box" id="cd-us">--</div>
   </div>
 
   <!-- CANADÁ (QUEBEC) -->
-  <div class="clock-card" id="card-ca">
-    <div class="country-header">
+  <div class="card-cell" id="card-ca">
+    <div class="country-row">
       <svg class="flag-icon" viewBox="0 0 60 40">
         <rect width="60" height="40" fill="#d80621"/>
         <rect x="15" width="30" height="40" fill="#ffffff"/>
         <path d="M30 7L32.5 14L38 13L35.5 18L40 20.5L34 23.5L35 27L30 25.5V33H29V25.5L24 27L25 23.5L19 20.5L23.5 18L21 13L26.5 14L30 7Z" fill="#d80621"/>
       </svg>
-      <div class="country-title">Canadá</div>
+      <span class="country-title">Canadá</span>
     </div>
     <div class="city-name" id="sub-ca">Quebec • TSX</div>
-    <canvas id="canvas-ca" width="150" height="150"></canvas>
+    <canvas id="canvas-ca" width="145" height="145"></canvas>
     <div class="digital-time" id="time-ca">--:--:--</div>
     <div class="date-text" id="date-ca">---</div>
-    <div class="badges-row">
-      <div class="day-night-badge" id="badge-ca">--</div>
-      <div class="market-badge" id="mkt-ca">--</div>
-      <div class="countdown-box" id="cd-ca">--</div>
-    </div>
+    <div class="day-night-badge" id="badge-ca">--</div>
+    <div class="market-badge" id="mkt-ca">--</div>
+    <div class="countdown-box" id="cd-ca">--</div>
   </div>
 
   <!-- REINO UNIDO -->
-  <div class="clock-card" id="card-uk">
-    <div class="country-header">
+  <div class="card-cell" id="card-uk">
+    <div class="country-row">
       <svg class="flag-icon" viewBox="0 0 60 40">
         <rect width="60" height="40" fill="#012169"/>
         <path d="M0 0L60 40M60 0L0 40" stroke="#ffffff" stroke-width="7"/>
@@ -260,80 +264,116 @@
         <path d="M30 0V40M0 20H60" stroke="#ffffff" stroke-width="11"/>
         <path d="M30 0V40M0 20H60" stroke="#c8102e" stroke-width="6.5"/>
       </svg>
-      <div class="country-title">Reino Unido</div>
+      <span class="country-title">Reino Unido</span>
     </div>
     <div class="city-name" id="sub-uk">Londres • LSE</div>
-    <canvas id="canvas-uk" width="150" height="150"></canvas>
+    <canvas id="canvas-uk" width="145" height="145"></canvas>
     <div class="digital-time" id="time-uk">--:--:--</div>
     <div class="date-text" id="date-uk">---</div>
-    <div class="badges-row">
-      <div class="day-night-badge" id="badge-uk">--</div>
-      <div class="market-badge" id="mkt-uk">--</div>
-      <div class="countdown-box" id="cd-uk">--</div>
-    </div>
+    <div class="day-night-badge" id="badge-uk">--</div>
+    <div class="market-badge" id="mkt-uk">--</div>
+    <div class="countdown-box" id="cd-uk">--</div>
   </div>
 
   <!-- BRASIL -->
-  <div class="clock-card" id="card-br">
-    <div class="country-header">
+  <div class="card-cell" id="card-br">
+    <div class="country-row">
       <svg class="flag-icon" viewBox="0 0 60 40">
         <rect width="60" height="40" fill="#009c3b"/>
         <polygon points="30,4 55,20 30,36 5,20" fill="#ffdf00"/>
         <circle cx="30" cy="20" r="9.5" fill="#002776"/>
         <path d="M21 18.5C26 16.5 34 18.5 39 22.5" stroke="#ffffff" stroke-width="1.8" fill="none"/>
       </svg>
-      <div class="country-title">Brasil</div>
+      <span class="country-title">Brasil</span>
     </div>
     <div class="city-name" id="sub-br">Brasília • B3</div>
-    <canvas id="canvas-br" width="150" height="150"></canvas>
+    <canvas id="canvas-br" width="145" height="145"></canvas>
     <div class="digital-time" id="time-br">--:--:--</div>
     <div class="date-text" id="date-br">---</div>
-    <div class="badges-row">
-      <div class="day-night-badge" id="badge-br">--</div>
-      <div class="market-badge" id="mkt-br">--</div>
-      <div class="countdown-box" id="cd-br">--</div>
-    </div>
+    <div class="day-night-badge" id="badge-br">--</div>
+    <div class="market-badge" id="mkt-br">--</div>
+    <div class="countdown-box" id="cd-br">--</div>
   </div>
 </div>
 
-<footer>
-  <div>VARELON INSTITUCIONAL • TRAVA DE FERIADOS & PROTEÇÃO PIXEL SHIFT ATIVOS</div>
-  <div>NYSE Pre 04:00 | TSX Pre 07:00 | LSE Pre 07:00 | B3 Pre 09:45</div>
-</footer>
+  <div class="footer-table">
+  <div class="footer-left">VARELON INSTITUCIONAL &bull; TRAVA DE FERIADOS &amp; PIXEL SHIFT ATIVOS</div>
+  <div class="footer-right">NYSE Pre 04:00 | TSX Pre 07:00 | LSE Pre 07:00 | B3 Pre 09:45</div>
+</div>
 </div>
 
 <script>
-  const feriados = {
-    us: [
-      '01-01', '06-19', '07-04', '12-25',
-      '2026-01-19', '2026-02-16', '2026-04-03', '2026-05-25', '2026-07-03', '2026-09-07', '2026-11-26',
-      '2027-01-18', '2027-02-15', '2027-03-26', '2027-05-31', '2027-07-05', '2027-09-06', '2027-11-25'
-    ],
-    ca: [
-      '01-01', '07-01', '12-25', '12-26',
-      '2026-02-16', '2026-04-03', '2026-05-18', '2026-08-03', '2026-09-07', '2026-10-12', '2026-12-28',
-      '2027-02-15', '2027-03-26', '2027-05-24', '2027-08-02', '2027-09-06', '2027-10-11', '2027-12-27'
-    ],
-    uk: [
-      '01-01', '12-25', '12-26',
-      '2026-04-03', '2026-04-06', '2026-05-04', '2026-05-25', '2026-08-31', '2026-12-28',
-      '2027-03-26', '2027-03-29', '2027-05-03', '2027-05-31', '2027-08-30', '2027-12-27', '2027-12-28'
-    ],
-    br: [
-      '01-01', '04-21', '05-01', '09-07', '10-12', '11-02', '11-15', '11-20', '12-25',
-      '2026-02-16', '2026-02-17', '2026-04-03', '2026-06-04',
-      '2027-02-08', '2027-02-09', '2027-03-26', '2027-05-27'
-    ]
+  var feriados = {
+    us: ['01-01','06-19','07-04','12-25','2026-01-19','2026-02-16','2026-04-03','2026-05-25','2026-07-03','2026-09-07','2026-11-26','2027-01-18','2027-02-15','2027-03-26','2027-05-31','2027-07-05','2027-09-06','2027-11-25'],
+    ca: ['01-01','07-01','12-25','12-26','2026-02-16','2026-04-03','2026-05-18','2026-08-03','2026-09-07','2026-10-12','2026-12-28','2027-02-15','2027-03-26','2027-05-24','2027-08-02','2027-09-06','2027-10-11','2027-12-27'],
+    uk: ['01-01','12-25','12-26','2026-04-03','2026-04-06','2026-05-04','2026-05-25','2026-08-31','2026-12-28','2027-03-26','2027-03-29','2027-05-03','2027-05-31','2027-08-30','2027-12-27','2027-12-28'],
+    br: ['01-01','04-21','05-01','09-07','10-12','11-02','11-15','11-20','12-25','2026-02-16','2026-02-17','2026-04-03','2026-06-04','2027-02-08','2027-02-09','2027-03-26','2027-05-27']
   };
 
+  var diasSemanaPt = ['dom.', 'seg.', 'ter.', 'qua.', 'qui.', 'sex.', 'sáb.'];
+  var mesesPt = ['jan.', 'fev.', 'mar.', 'abr.', 'mai.', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  // Cálculo automático de Horário de Verão EUA/Canadá (2º domingo de março até 1º domingo de novembro)
+  function isDST_NA(utcDate) {
+    var y = utcDate.getUTCFullYear();
+    var m = utcDate.getUTCMonth();
+    if (m < 2 || m > 10) return false;
+    if (m > 2 && m < 10) return true;
+    var firstDay = new Date(Date.UTC(y, m, 1)).getUTCDay();
+    if (m === 2) {
+      var secondSun = 8 + (7 - firstDay) % 7;
+      return utcDate.getUTCDate() >= secondSun;
+    } else {
+      var firstSun = 1 + (7 - firstDay) % 7;
+      return utcDate.getUTCDate() < firstSun;
+    }
+  }
+
+  // Cálculo automático de Horário de Verão Reino Unido (último domingo de março até último domingo de outubro)
+  function isDST_UK(utcDate) {
+    var y = utcDate.getUTCFullYear();
+    var m = utcDate.getUTCMonth();
+    if (m < 2 || m > 9) return false;
+    if (m > 2 && m < 9) return true;
+    var lastDay = new Date(Date.UTC(y, m + 1, 0)).getUTCDay();
+    var lastSun = 31 - lastDay;
+    if (m === 2) return utcDate.getUTCDate() >= lastSun;
+    return utcDate.getUTCDate() < lastSun;
+  }
+
+  function calcularLocal(agoraUtc, offsetHoras, idPais) {
+    var d = new Date(agoraUtc.getTime() + offsetHoras * 3600000);
+    var ano = d.getUTCFullYear();
+    var mesIdx = d.getUTCMonth();
+    var dia = d.getUTCDate();
+    var ds = d.getUTCDay();
+    var h = d.getUTCHours();
+    var m = d.getUTCMinutes();
+    var s = d.getUTCSeconds();
+
+    var dataCurta = pad2(mesIdx + 1) + '-' + pad2(dia);
+    var dataComp = ano + '-' + dataCurta;
+    var lista = feriados[idPais] || [];
+    var ehFeriado = (lista.indexOf(dataCurta) !== -1) || (lista.indexOf(dataComp) !== -1);
+    var diaUtil = (ds !== 0 && ds !== 6) && !ehFeriado;
+
+    return {
+      h: h, m: m, s: s, min: h * 60 + m, ds: ds, diaUtil: diaUtil, ehFeriado: ehFeriado,
+      horaTxt: pad2(h) + ':' + pad2(m) + ':' + pad2(s),
+      dataTxt: diasSemanaPt[ds] + ', ' + pad2(dia) + ' de ' + mesesPt[mesIdx] + ' de ' + ano
+    };
+  }
+
   function desenharRelogio(canvasId, hora, minuto, segundo, isDia) {
-    const canvas = document.getElementById(canvasId);
+    var canvas = document.getElementById(canvasId);
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const raio = canvas.height / 2;
+    var ctx = canvas.getContext('2d');
+    var raio = canvas.height / 2;
     ctx.save();
     ctx.translate(raio, raio);
-    const r = raio * 0.90;
+    var r = raio * 0.90;
 
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, 2 * Math.PI);
@@ -343,12 +383,12 @@
     ctx.strokeStyle = isDia ? '#f97316' : '#fb923c';
     ctx.stroke();
 
-    ctx.font = 'bold ' + (r * 0.17) + 'px Arial';
+    ctx.font = 'bold ' + Math.round(r * 0.17) + 'px Arial';
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'center';
     ctx.fillStyle = isDia ? '#0d0d0d' : '#ffffff';
-    for (let num = 1; num <= 12; num++) {
-      let ang = num * Math.PI / 6;
+    for (var num = 1; num <= 12; num++) {
+      var ang = num * Math.PI / 6;
       ctx.rotate(ang);
       ctx.translate(0, -r * 0.80);
       ctx.rotate(-ang);
@@ -358,218 +398,139 @@
       ctx.rotate(-ang);
     }
 
-    let posHora = (hora % 12) * Math.PI / 6 + (minuto * Math.PI / (6 * 60));
+    var posHora = (hora % 12) * Math.PI / 6 + (minuto * Math.PI / 360);
     desenharPonteiro(ctx, posHora, r * 0.50, 5, isDia ? '#0d0d0d' : '#ffffff');
 
-    let posMin = (minuto * Math.PI / 30) + (segundo * Math.PI / (30 * 60));
+    var posMin = (minuto * Math.PI / 30) + (segundo * Math.PI / 1800);
     desenharPonteiro(ctx, posMin, r * 0.72, 3.5, isDia ? '#0d0d0d' : '#ffffff');
 
-    let posSeg = (segundo * Math.PI / 30);
+    var posSeg = (segundo * Math.PI / 30);
     desenharPonteiro(ctx, posSeg, r * 0.82, 2, '#f97316');
 
     ctx.beginPath();
     ctx.arc(0, 0, 4.5, 0, 2 * Math.PI);
     ctx.fillStyle = '#f97316';
     ctx.fill();
-
     ctx.restore();
   }
 
-  function desenharPonteiro(ctx, pos, comprimento, largura, cor) {
+  function desenharPonteiro(ctx, pos, comp, larg, cor) {
     ctx.beginPath();
-    ctx.lineWidth = largura;
+    ctx.lineWidth = larg;
     ctx.lineCap = 'round';
     ctx.strokeStyle = cor;
     ctx.moveTo(0, 0);
     ctx.rotate(pos);
-    ctx.lineTo(0, -comprimento);
+    ctx.lineTo(0, -comp);
     ctx.stroke();
     ctx.rotate(-pos);
   }
 
-  function formatarContagem(segundosRestantes) {
-    const h = Math.floor(segundosRestantes / 3600);
-    const m = Math.floor((segundosRestantes % 3600) / 60);
-    const s = segundosRestantes % 60;
-    const pad = n => n.toString().padStart(2, '0');
-    if (h > 0) return `${pad(h)}h ${pad(m)}m ${pad(s)}s`;
-    return `${pad(m)}m ${pad(s)}s`;
+  function formatarContagem(seg) {
+    var h = Math.floor(seg / 3600);
+    var m = Math.floor((seg % 3600) / 60);
+    var s = seg % 60;
+    if (h > 0) return pad2(h) + 'h ' + pad2(m) + 'm ' + pad2(s) + 's';
+    return pad2(m) + 'm ' + pad2(s) + 's';
   }
 
-  function calcularContagemRegular(dados, abreMin, fechaMin) {
-    if (dados.ehFeriado) {
-      return { texto: 'Feriado (Mercado Fechado)', alerta: false };
-    }
+  function contagemRegular(d, abreMin, fechaMin) {
+    if (d.ehFeriado) return { txt: 'Feriado (Mercado Fechado)', alerta: false };
+    var seg = d.h * 3600 + d.m * 60 + d.s;
+    var aS = abreMin * 60;
+    var fS = fechaMin * 60;
+    var abreTxt = pad2(Math.floor(abreMin / 60)) + ':' + pad2(abreMin % 60);
 
-    const segAtuais = dados.h * 3600 + dados.m * 60 + dados.s;
-    const abreSeg = abreMin * 60;
-    const fechaSeg = fechaMin * 60;
-    const dia = dados.diaSemana;
-
-    if (dia === 'Sat' || dia === 'Sun') {
-      const horaAbreTxt = `${Math.floor(abreMin/60).toString().padStart(2,'0')}:${(abreMin%60).toString().padStart(2,'0')}`;
-      return { texto: `Abre seg. às ${horaAbreTxt}`, alerta: false };
-    }
-
-    if (segAtuais < abreSeg) {
-      const diff = abreSeg - segAtuais;
-      return {
-        texto: `Abre em ${formatarContagem(diff)}`,
-        alerta: diff <= 900
-      };
-    }
-
-    if (segAtuais >= abreSeg && segAtuais < fechaSeg) {
-      const diff = fechaSeg - segAtuais;
-      return {
-        texto: `Fecha em ${formatarContagem(diff)}`,
-        alerta: diff <= 900
-      };
-    }
-
-    if (dia === 'Fri') {
-      const horaAbreTxt = `${Math.floor(abreMin/60).toString().padStart(2,'0')}:${(abreMin%60).toString().padStart(2,'0')}`;
-      return { texto: `Abre seg. às ${horaAbreTxt}`, alerta: false };
-    } else {
-      const diff = (86400 - segAtuais) + abreSeg;
-      return { texto: `Abre em ${formatarContagem(diff)}`, alerta: false };
-    }
-  }
-
-  function obterDadosFuso(agora, tz, idPais) {
-    const partes = new Intl.DateTimeFormat('en-US', {
-      timeZone: tz,
-      weekday: 'short',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour12: false,
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit'
-    }).formatToParts(agora);
-
-    const diaSemana = partes.find(p => p.type === 'weekday').value;
-    const ano = partes.find(p => p.type === 'year').value;
-    const mes = partes.find(p => p.type === 'month').value;
-    const dia = partes.find(p => p.type === 'day').value;
-
-    let h = parseInt(partes.find(p => p.type === 'hour').value, 10);
-    if (h === 24) h = 0;
-    const m = parseInt(partes.find(p => p.type === 'minute').value, 10);
-    const s = parseInt(partes.find(p => p.type === 'second').value, 10);
-
-    const dataCurta = `${mes}-${dia}`;
-    const dataCompleta = `${ano}-${mes}-${dia}`;
-    const listaFer = feriados[idPais] || [];
-    const ehFeriado = listaFer.includes(dataCurta) || listaFer.includes(dataCompleta);
-    const diaUtil = (diaSemana !== 'Sat' && diaSemana !== 'Sun') && !ehFeriado;
-
-    const utcH = agora.getUTCHours();
-    let diffUtc = h - utcH;
-    if (diffUtc > 12) diffUtc -= 24;
-    if (diffUtc < -12) diffUtc += 24;
-
-    return { h, m, s, min: h * 60 + m, diaUtil, diaSemana, diffUtc, ehFeriado };
+    if (d.ds === 0 || d.ds === 6) return { txt: 'Abre seg. às ' + abreTxt, alerta: false };
+    if (seg < aS) return { txt: 'Abre em ' + formatarContagem(aS - seg), alerta: (aS - seg) <= 900 };
+    if (seg < fS) return { txt: 'Fecha em ' + formatarContagem(fS - seg), alerta: (fS - seg) <= 900 };
+    if (d.ds === 5) return { txt: 'Abre seg. às ' + abreTxt, alerta: false };
+    return { txt: 'Abre em ' + formatarContagem(86400 - seg + aS), alerta: false };
   }
 
   function atualizarTudo() {
-    const agora = new Date();
+    var agora = new Date();
+    var naVerao = isDST_NA(agora);
+    var ukVerao = isDST_UK(agora);
 
-    const us = obterDadosFuso(agora, 'America/New_York', 'us');
-    const usVerao = (us.diffUtc === -4);
-    document.getElementById('sub-us').textContent = `Nova York • NYSE (${usVerao ? 'EDT - Verão' : 'EST'})`;
-    let usStatus = { txt: us.ehFeriado ? '● FERIADO • NYSE FECHADO' : '● NYSE FECHADO', cls: 'market-closed' };
+    var us = calcularLocal(agora, naVerao ? -4 : -5, 'us');
+    document.getElementById('sub-us').textContent = 'Nova York • NYSE (' + (naVerao ? 'EDT - Verão' : 'EST') + ')';
+    var usSt = { txt: us.ehFeriado ? '● FERIADO • NYSE FECHADO' : '● NYSE FECHADO', cls: 'market-closed' };
     if (us.diaUtil) {
-      if (us.min >= 570 && us.min < 960) usStatus = { txt: '● NYSE ABERTO', cls: 'market-open' };
-      else if (us.min >= 240 && us.min < 570) usStatus = { txt: '● NYSE PRE-MARKET', cls: 'market-pre' };
-      else if (us.min >= 960 && us.min < 1200) usStatus = { txt: '● NYSE AFTER-HOURS', cls: 'market-after' };
+      if (us.min >= 570 && us.min < 960) usSt = { txt: '● NYSE ABERTO', cls: 'market-open' };
+      else if (us.min >= 240 && us.min < 570) usSt = { txt: '● NYSE PRE-MARKET', cls: 'market-pre' };
+      else if (us.min >= 960 && us.min < 1200) usSt = { txt: '● NYSE AFTER-HOURS', cls: 'market-after' };
     }
-    aplicarCard('us', agora, 'America/New_York', us, usStatus, calcularContagemRegular(us, 570, 960));
+    aplicarCard('us', us, usSt, contagemRegular(us, 570, 960));
 
-    const ca = obterDadosFuso(agora, 'America/Toronto', 'ca');
-    const caVerao = (ca.diffUtc === -4);
-    document.getElementById('sub-ca').textContent = `Quebec • TSX (${caVerao ? 'EDT - Verão' : 'EST'})`;
-    let caStatus = { txt: ca.ehFeriado ? '● FERIADO • TSX FECHADO' : '● TSX FECHADO', cls: 'market-closed' };
+    var ca = calcularLocal(agora, naVerao ? -4 : -5, 'ca');
+    document.getElementById('sub-ca').textContent = 'Quebec • TSX (' + (naVerao ? 'EDT - Verão' : 'EST') + ')';
+    var caSt = { txt: ca.ehFeriado ? '● FERIADO • TSX FECHADO' : '● TSX FECHADO', cls: 'market-closed' };
     if (ca.diaUtil) {
-      if (ca.min >= 570 && ca.min < 960) caStatus = { txt: '● TSX ABERTO', cls: 'market-open' };
-      else if (ca.min >= 420 && ca.min < 570) caStatus = { txt: '● TSX PRE-OPEN', cls: 'market-pre' };
-      else if (ca.min >= 960 && ca.min < 1020) caStatus = { txt: '● TSX EXTENDED', cls: 'market-after' };
+      if (ca.min >= 570 && ca.min < 960) caSt = { txt: '● TSX ABERTO', cls: 'market-open' };
+      else if (ca.min >= 420 && ca.min < 570) caSt = { txt: '● TSX PRE-OPEN', cls: 'market-pre' };
+      else if (ca.min >= 960 && ca.min < 1020) caSt = { txt: '● TSX EXTENDED', cls: 'market-after' };
     }
-    aplicarCard('ca', agora, 'America/Toronto', ca, caStatus, calcularContagemRegular(ca, 570, 960));
+    aplicarCard('ca', ca, caSt, contagemRegular(ca, 570, 960));
 
-    const uk = obterDadosFuso(agora, 'Europe/London', 'uk');
-    const ukVerao = (uk.diffUtc === 1);
-    document.getElementById('sub-uk').textContent = `Londres • LSE (${ukVerao ? 'BST - Verão' : 'GMT'})`;
-    let ukStatus = { txt: uk.ehFeriado ? '● FERIADO • LSE FECHADO' : '● LSE FECHADO', cls: 'market-closed' };
+    var uk = calcularLocal(agora, ukVerao ? 1 : 0, 'uk');
+    document.getElementById('sub-uk').textContent = 'Londres • LSE (' + (ukVerao ? 'BST - Verão' : 'GMT') + ')';
+    var ukSt = { txt: uk.ehFeriado ? '● FERIADO • LSE FECHADO' : '● LSE FECHADO', cls: 'market-closed' };
     if (uk.diaUtil) {
-      if (uk.min >= 480 && uk.min < 990) ukStatus = { txt: '● LSE ABERTO', cls: 'market-open' };
-      else if (uk.min >= 420 && uk.min < 480) ukStatus = { txt: '● LSE PRE-OPEN', cls: 'market-pre' };
-      else if (uk.min >= 990 && uk.min < 995) ukStatus = { txt: '● LSE FECHAMENTO', cls: 'market-after' };
+      if (uk.min >= 480 && uk.min < 990) ukSt = { txt: '● LSE ABERTO', cls: 'market-open' };
+      else if (uk.min >= 420 && uk.min < 480) ukSt = { txt: '● LSE PRE-OPEN', cls: 'market-pre' };
+      else if (uk.min >= 990 && uk.min < 995) ukSt = { txt: '● LSE FECHAMENTO', cls: 'market-after' };
     }
-    aplicarCard('uk', agora, 'Europe/London', uk, ukStatus, calcularContagemRegular(uk, 480, 990));
+    aplicarCard('uk', uk, ukSt, contagemRegular(uk, 480, 990));
 
-    const br = obterDadosFuso(agora, 'America/Sao_Paulo', 'br');
-    const b3FechaMin = usVerao ? 1020 : 1080;
-    const b3FechaTxt = usVerao ? '17:00' : '18:00';
-    document.getElementById('sub-br').textContent = `Brasília • B3 (Fecha ${b3FechaTxt})`;
-    let brStatus = { txt: br.ehFeriado ? '● FERIADO • B3 FECHADO' : '● B3 FECHADO', cls: 'market-closed' };
+    var br = calcularLocal(agora, -3, 'br');
+    var b3Fecha = naVerao ? 1020 : 1080;
+    document.getElementById('sub-br').textContent = 'Brasília • B3 (Fecha ' + (naVerao ? '17:00' : '18:00') + ')';
+    var brSt = { txt: br.ehFeriado ? '● FERIADO • B3 FECHADO' : '● B3 FECHADO', cls: 'market-closed' };
     if (br.diaUtil) {
-      if (br.min >= 600 && br.min < b3FechaMin) brStatus = { txt: '● B3 ABERTO', cls: 'market-open' };
-      else if (br.min >= 585 && br.min < 600) brStatus = { txt: '● B3 PRÉ-ABERTURA', cls: 'market-pre' };
+      if (br.min >= 600 && br.min < b3Fecha) brSt = { txt: '● B3 ABERTO', cls: 'market-open' };
+      else if (br.min >= 585 && br.min < 600) brSt = { txt: '● B3 PRÉ-ABERTURA', cls: 'market-pre' };
     }
-    aplicarCard('br', agora, 'America/Sao_Paulo', br, brStatus, calcularContagemRegular(br, 600, b3FechaMin));
+    aplicarCard('br', br, brSt, contagemRegular(br, 600, b3Fecha));
   }
 
-  function aplicarCard(id, agora, tz, dados, statusMkt, contagem) {
-    const isDia = (dados.h >= 6 && dados.h < 18);
-    document.getElementById(`time-${id}`).textContent = agora.toLocaleTimeString('pt-BR', { timeZone: tz });
-    document.getElementById(`date-${id}`).textContent = agora.toLocaleDateString('pt-BR', {
-      timeZone: tz, weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'
-    });
+  function aplicarCard(id, d, mkt, cd) {
+    var isDia = (d.h >= 6 && d.h < 18);
+    document.getElementById('time-' + id).textContent = d.horaTxt;
+    document.getElementById('date-' + id).textContent = d.dataTxt;
 
-    const badge = document.getElementById(`badge-${id}`);
+    var badge = document.getElementById('badge-' + id);
     badge.textContent = isDia ? '☀ Dia' : '☾ Noite';
     badge.className = 'day-night-badge ' + (isDia ? 'is-day' : 'is-night');
 
-    const mkt = document.getElementById(`mkt-${id}`);
-    mkt.textContent = statusMkt.txt;
-    mkt.className = 'market-badge ' + statusMkt.cls;
+    var mktEl = document.getElementById('mkt-' + id);
+    mktEl.textContent = mkt.txt;
+    mktEl.className = 'market-badge ' + mkt.cls;
 
-    const cd = document.getElementById(`cd-${id}`);
-    const card = document.getElementById(`card-${id}`);
-    if (contagem.alerta) {
-      cd.textContent = `⚠ ${contagem.texto}`;
-      cd.className = 'countdown-box countdown-urgent';
-      card.classList.add('card-alert-15');
+    var cdEl = document.getElementById('cd-' + id);
+    var cardEl = document.getElementById('card-' + id);
+    if (cd.alerta) {
+      cdEl.textContent = '⚠ ' + cd.txt;
+      cdEl.className = 'countdown-box countdown-urgent';
+      cardEl.className = 'card-cell card-alert-15';
     } else {
-      cd.textContent = `⏱ ${contagem.texto}`;
-      cd.className = 'countdown-box';
-      card.classList.remove('card-alert-15');
+      cdEl.textContent = '⏱ ' + cd.txt;
+      cdEl.className = 'countdown-box';
+      cardEl.className = 'card-cell';
     }
 
-    desenharRelogio(`canvas-${id}`, dados.h, dados.m, dados.s, isDia);
+    desenharRelogio('canvas-' + id, d.h, d.m, d.s, isDia);
   }
 
   setInterval(atualizarTudo, 1000);
   atualizarTudo();
 
-  const deslocamentos = [
-    { x: 0, y: 0 },
-    { x: 3, y: 2 },
-    { x: -3, y: 3 },
-    { x: -2, y: -3 },
-    { x: 2, y: -2 }
-  ];
-  let passoPixel = 0;
-
-  setInterval(() => {
-    passoPixel = (passoPixel + 1) % deslocamentos.length;
-    const pos = deslocamentos[passoPixel];
-    const wrapper = document.getElementById('screen-wrapper');
-    if (wrapper) {
-      wrapper.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
-    }
+  var shifts = [{x:0,y:0},{x:3,y:2},{x:-3,y:3},{x:-2,y:-3},{x:2,y:-2}];
+  var step = 0;
+  setInterval(function() {
+    step = (step + 1) % shifts.length;
+    var w = document.getElementById('screen-wrapper');
+    if (w) w.style.marginLeft = shifts[step].x + 'px';
   }, 600000);
 </script>
 </body>
