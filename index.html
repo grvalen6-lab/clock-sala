@@ -1,209 +1,123 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=1280, initial-scale=1.0">
-<title>TIME - World Clock &amp; Mercados</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body {
-    font-family: Arial, Helvetica, sans-serif;
-    background-color: #080808;
-    color: #ffffff;
-    height: 720px;
-    width: 1280px;
-    overflow: hidden;
-  }
-  #screen-wrapper {
-    width: 1280px;
-    height: 720px;
-    padding: 16px 32px;
-    display: table;
-    transition: transform 2s ease-in-out;
-    -webkit-transition: -webkit-transform 2s ease-in-out;
-  }
-  header {
-    width: 100%;
-    border-bottom: 1px solid #1e1e1e;
-    padding-bottom: 12px;
-    margin-bottom: 14px;
-    overflow: hidden;
-  }
-  .brand-area { float: left; }
-  .logo-box { display: inline-block; vertical-align: middle; }
-  .logo-box svg { vertical-align: middle; }
-  .brand-text {
-    display: inline-block;
-    vertical-align: middle;
-    font-size: 36px;
-    font-weight: 900;
-    letter-spacing: 6px;
-    color: #f97316;
-    margin-left: 10px;
-  }
-  .tagline {
-    display: inline-block;
-    vertical-align: middle;
-    font-size: 15px;
-    color: #8e8e8e;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    border-left: 1px solid #1e1e1e;
-    padding-left: 16px;
-    margin-left: 18px;
-  }
-  .live-indicator {
-    float: right;
-    background: #111111;
-    border: 1px solid #1e1e1e;
-    padding: 8px 16px;
-    border-radius: 20px;
-    font-size: 14px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    color: #d4d4d4;
-    margin-top: 4px;
-  }
-  .live-dot {
-    display: inline-block;
-    width: 9px;
-    height: 9px;
-    background-color: #f97316;
-    border-radius: 50%;
-    margin-right: 8px;
-  }
-  .clocks-container {
-    display: table;
-    table-layout: fixed;
-    border-spacing: 18px 0;
-    margin-left: -18px;
-    width: 1252px;
-    height: 505px;
-  }
-  .clock-card {
-    display: table-cell;
-    vertical-align: middle;
-    width: 25%;
-    height: 505px;
-    background: #111111;
-    border: 1px solid #1e1e1e;
-    border-top: 4px solid #f97316;
-    border-radius: 14px;
-    padding: 16px 14px;
-    text-align: center;
-  }
-  @keyframes pulseWarning {
-    0% { border-color: #f97316; box-shadow: 0 0 8px rgba(249, 115, 22, 0.25); }
-    50% { border-color: #facc15; box-shadow: 0 0 24px rgba(250, 204, 21, 0.75); }
-    100% { border-color: #f97316; box-shadow: 0 0 8px rgba(249, 115, 22, 0.25); }
-  }
-  .card-alert-15 {
-    animation: pulseWarning 1.5s infinite ease-in-out;
-    border-width: 2px;
-  }
-  .country-header {
-    margin-bottom: 4px;
-    white-space: nowrap;
-  }
-  .flag-icon {
-    display: inline-block;
-    vertical-align: middle;
-    width: 34px;
-    height: 23px;
-    border-radius: 3px;
-    margin-right: 8px;
-  }
-  .country-title {
-    display: inline-block;
-    vertical-align: middle;
-    font-size: 22px;
-    font-weight: 800;
-    color: #f97316;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-  .city-name {
-    font-size: 16px;
-    color: #8e8e8e;
-    margin-bottom: 10px;
-    font-weight: 600;
-  }
-  canvas {
-    display: block;
-    border-radius: 50%;
-    margin: 6px auto 12px auto;
-    width: 170px;
-    height: 170px;
-  }
-  .digital-time {
-    font-size: 44px;
-    font-weight: 900;
-    letter-spacing: 1px;
-    margin-bottom: 2px;
-    color: #ffffff;
-  }
-  .date-text {
-    font-size: 15px;
-    color: #8e8e8e;
-    margin-bottom: 12px;
-  }
-  .badges-row { width: 100%; text-align: center; }
-  .day-night-badge {
-    display: inline-block;
-    font-size: 13px;
-    font-weight: 800;
-    padding: 4px 16px;
-    border-radius: 20px;
-    text-transform: uppercase;
-    margin-bottom: 10px;
-  }
-  .is-day { background: #fef08a; color: #713f12; }
-  .is-night { background: #1a1a1a; color: #fdba74; border: 1px solid #333333; }
-  .market-badge {
-    font-size: 16px;
-    font-weight: 900;
-    padding: 10px 6px;
-    border-radius: 8px;
-    width: 94%;
-    margin: 0 auto 8px auto;
-    letter-spacing: 0.4px;
-    text-transform: uppercase;
-  }
-  .market-open { background: #16a34a; color: #ffffff; }
-  .market-pre { background: #d97706; color: #ffffff; }
-  .market-after { background: #0284c7; color: #ffffff; }
-  .market-closed { background: #991b1b; color: #ffffff; }
-  .market-holiday { background: #6d28d9; color: #ffffff; }
-  .countdown-box {
-    font-size: 14px;
-    font-weight: 700;
-    color: #d4d4d4;
-    background: #171717;
-    border: 1px solid #262626;
-    padding: 8px 6px;
-    border-radius: 6px;
-    width: 94%;
-    margin: 0 auto;
-  }
-  .countdown-urgent {
-    background: #422006;
-    color: #fde047;
-    border: 1px solid #facc15;
-    font-weight: 900;
-  }
-  footer {
-    width: 100%;
-    font-size: 14px;
-    color: #666666;
-    border-top: 1px solid #1e1e1e;
-    padding-top: 10px;
-    margin-top: 12px;
-    overflow: hidden;
-  }
-  footer div:first-child { float: left; }
-  footer div:last-child { float: right; }
-</style>
-</head>
+<body>
+<div id="screen-wrapper">
+
+<header>
+  <div class="brand-area">
+    <div class="logo-box">
+      <svg width="42" height="38" viewBox="0 0 100 90" fill="none" xmlns="http://w3.org">
+        <path d="M50 38L66 20L84 40L50 84L16 40L34 20L50 38Z" fill="#f97316"/>
+        <path d="M50 38L66 20L50 4L34 20L50 38Z" fill="#f97316"/>
+        <path d="M50 44L62 30L73 43L50 72L27 43L38 30L50 44Z" fill="#080808"/>
+        <path d="M50 35L62 21L50 8L38 21L50 35Z" fill="#f97316"/>
+      </svg>
+      <div class="brand-text">TIME</div>
+    </div>
+    <div class="tagline">World Clock &amp; Central de Mercados</div>
+  </div>
+  <div class="live-indicator">
+    <div class="live-dot"></div>
+    <span>TEMPO REAL</span>
+  </div>
+</header>
+
+<div class="clocks-container">
+  <!-- ESTADOS UNIDOS -->
+  <div class="clock-card" id="card-us">
+    <div class="country-header">
+      <svg class="flag-icon" width="34" height="23" viewBox="0 0 60 40">
+        <rect width="60" height="40" fill="#b22234"/>
+        <path d="M0 4.6H60M0 10.8H60M0 16.9H60M0 23.1H60M0 29.2H60M0 35.4H60" stroke="#fff" stroke-width="3.1"/>
+        <rect width="26" height="21.5" fill="#3c3b6e"/>
+        <circle cx="5" cy="4" r="1.1" fill="#fff"/><circle cx="13" cy="4" r="1.1" fill="#fff"/><circle cx="21" cy="4" r="1.1" fill="#fff"/>
+        <circle cx="9" cy="7.5" r="1.1" fill="#fff"/><circle cx="17" cy="7.5" r="1.1" fill="#fff"/>
+        <circle cx="5" cy="11" r="1.1" fill="#fff"/><circle cx="13" cy="11" r="1.1" fill="#fff"/><circle cx="21" cy="11" r="1.1" fill="#fff"/>
+        <circle cx="9" cy="14.5" r="1.1" fill="#fff"/><circle cx="17" cy="14.5" r="1.1" fill="#fff"/>
+        <circle cx="5" cy="18" r="1.1" fill="#fff"/><circle cx="13" cy="18" r="1.1" fill="#fff"/><circle cx="21" cy="18" r="1.1" fill="#fff"/>
+      </svg>
+      <div class="country-title">Estados Unidos</div>
+    </div>
+    <div class="city-name" id="sub-us">Nova York • NYSE</div>
+    <canvas id="canvas-us" width="220" height="220"></canvas>
+    <div class="digital-time" id="time-us">--:--:--</div>
+    <div class="date-text" id="date-us">---</div>
+    <div class="badges-row">
+      <div class="day-night-badge" id="badge-us">--</div>
+      <div class="market-badge" id="mkt-us">--</div>
+      <div class="countdown-box" id="cd-us">--</div>
+    </div>
+  </div>
+
+  <!-- CANADÁ (QUEBEC) -->
+  <div class="clock-card" id="card-ca">
+    <div class="country-header">
+      <svg class="flag-icon" width="34" height="23" viewBox="0 0 60 40">
+        <rect width="60" height="40" fill="#d80621"/>
+        <rect x="15" width="30" height="40" fill="#ffffff"/>
+        <path d="M30 7L32.5 14L38 13L35.5 18L40 20.5L34 23.5L35 27L30 25.5V33H29V25.5L24 27L25 23.5L19 20.5L23.5 18L21 13L26.5 14L30 7Z" fill="#d80621"/>
+      </svg>
+      <div class="country-title">Canadá</div>
+    </div>
+    <div class="city-name" id="sub-ca">Quebec • TSX</div>
+    <canvas id="canvas-ca" width="220" height="220"></canvas>
+    <div class="digital-time" id="time-ca">--:--:--</div>
+    <div class="date-text" id="date-ca">---</div>
+    <div class="badges-row">
+      <div class="day-night-badge" id="badge-ca">--</div>
+      <div class="market-badge" id="mkt-ca">--</div>
+      <div class="countdown-box" id="cd-ca">--</div>
+    </div>
+  </div>
+
+  <!-- REINO UNIDO -->
+  <div class="clock-card" id="card-uk">
+    <div class="country-header">
+      <svg class="flag-icon" width="34" height="23" viewBox="0 0 60 40">
+        <rect width="60" height="40" fill="#012169"/>
+        <path d="M0 0L60 40M60 0L0 40" stroke="#ffffff" stroke-width="7"/>
+        <path d="M0 0L60 40M60 0L0 40" stroke="#c8102e" stroke-width="4"/>
+        <path d="M30 0V40M0 20H60" stroke="#ffffff" stroke-width="11"/>
+        <path d="M30 0V40M0 20H60" stroke="#c8102e" stroke-width="6.5"/>
+      </svg>
+      <div class="country-title">Reino Unido</div>
+    </div>
+    <div class="city-name" id="sub-uk">Londres • LSE</div>
+    <canvas id="canvas-uk" width="220" height="220"></canvas>
+    <div class="digital-time" id="time-uk">--:--:--</div>
+    <div class="date-text" id="date-uk">---</div>
+    <div class="badges-row">
+      <div class="day-night-badge" id="badge-uk">--</div>
+      <div class="market-badge" id="mkt-uk">--</div>
+      <div class="countdown-box" id="cd-uk">--</div>
+    </div>
+  </div>
+
+  <!-- BRASIL -->
+  <div class="clock-card" id="card-br">
+    <div class="country-header">
+      <svg class="flag-icon" width="34" height="23" viewBox="0 0 60 40">
+        <rect width="60" height="40" fill="#009c3b"/>
+        <polygon points="30,4 55,20 30,36 5,20" fill="#ffdf00"/>
+        <circle cx="30" cy="20" r="9.5" fill="#002776"/>
+        <path d="M21 18.5C26 17 34 18 39 21.5" stroke="#ffffff" stroke-width="1.6" fill="none"/>
+      </svg>
+      <div class="country-title">Brasil</div>
+    </div>
+    <div class="city-name" id="sub-br">São Paulo • SP</div>
+    <canvas id="canvas-br" width="220" height="220"></canvas>
+    <div class="digital-time" id="time-br">--:--:--</div>
+    <div class="date-text" id="date-br">---</div>
+    <div class="badges-row">
+      <div class="day-night-badge" id="badge-br">--</div>
+      <div class="market-badge" id="mkt-br">--</div>
+      <div class="countdown-box" id="cd-br">--</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div>TIME • Central Global de Horários e Mercados Financeiros</div>
+  <div id="local-brt">Brasília (BRT): --:--:--</div>
+</footer>
 
 <body>
 <div id="screen-wrapper">
