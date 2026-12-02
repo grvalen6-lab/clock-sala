@@ -355,7 +355,22 @@
   }
 
   function getZonedDate(dateObj, tz) {
-    return new Date(dateObj.toLocaleString('en-US', { timeZone: tz }));
+    try {
+      var str = dateObj.toLocaleString('en-US', { timeZone: tz });
+      var d = new Date(str);
+      if (!isNaN(d.getTime())) return d;
+    } catch (e) {}
+    // Fallback por offset UTC caso a TV nao suporte IANA timeZone
+    var offsets = {
+      'America/New_York': -5,
+      'America/Toronto': -5,
+      'Europe/London': 0,
+      'Asia/Tokyo': 9,
+      'America/Sao_Paulo': -3
+    };
+    var off = offsets[tz] !== undefined ? offsets[tz] : 0;
+    var utc = dateObj.getTime() + (dateObj.getTimezoneOffset() * 60000);
+    return new Date(utc + (3600000 * off));
   }
 
   function getIsoDate(zonedDate) {
@@ -393,160 +408,167 @@
     return 86400 - curSec + openSec;
   }
 
-  function drawHand(ctx, ang, len, w, col) {
+  function drawHandTrig(ctx, cx, cy, ang, len, w, col) {
     ctx.beginPath();
     ctx.lineWidth = w;
     ctx.lineCap = 'round';
     ctx.strokeStyle = col;
-    ctx.moveTo(0, 0);
-    ctx.rotate(ang);
-    ctx.lineTo(0, -len);
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.sin(ang) * len, cy - Math.cos(ang) * len);
     ctx.stroke();
-    ctx.rotate(-ang);
   }
 
   function drawAnalogClock(id, h, m, s, isDay) {
     var canvas = document.getElementById(id);
-    if (!canvas) return;
+    if (!canvas || !canvas.getContext) return;
     var ctx = canvas.getContext('2d');
-    var r = canvas.width / 2;
+    var cx = canvas.width / 2;
+    var cy = canvas.height / 2;
+    var r = cx;
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.save();
-    ctx.translate(r, r);
 
+    // Fundo
     ctx.beginPath();
-    ctx.arc(0, 0, r - 4, 0, 2 * Math.PI);
+    ctx.arc(cx, cy, r - 4, 0, 2 * Math.PI);
     ctx.fillStyle = isDay ? '#18181b' : '#0c0c0e';
     ctx.fill();
     ctx.lineWidth = 3.5;
     ctx.strokeStyle = isDay ? '#f97316' : '#3f3f46';
     ctx.stroke();
 
+    // Tracinhos
     for (var i = 0; i < 60; i++) {
       var ang = (i * Math.PI) / 30;
-      ctx.save();
-      ctx.rotate(ang);
+      var innerR = r - (i % 5 === 0 ? 13 : 10);
+      var outerR = r - 7;
       ctx.beginPath();
-      ctx.moveTo(0, -(r - 7));
-      ctx.lineTo(0, -(r - (i % 5 === 0 ? 13 : 10)));
+      ctx.moveTo(cx + Math.sin(ang) * innerR, cy - Math.cos(ang) * innerR);
+      ctx.lineTo(cx + Math.sin(ang) * outerR, cy - Math.cos(ang) * outerR);
       ctx.lineWidth = i % 5 === 0 ? 2 : 1;
       ctx.strokeStyle = i % 5 === 0 ? '#f97316' : '#3f3f46';
       ctx.stroke();
-      ctx.restore();
     }
 
+    // Numeros 1 a 12
     ctx.font = 'bold ' + Math.round(r * 0.16) + 'px Arial, sans-serif';
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'center';
     for (var num = 1; num <= 12; num++) {
       var numAng = (num * Math.PI) / 6;
-      ctx.save();
-      ctx.rotate(numAng);
-      ctx.translate(0, -r * 0.72);
-      ctx.rotate(-numAng);
+      var numR = r * 0.72;
+      var nx = cx + Math.sin(numAng) * numR;
+      var ny = cy - Math.cos(numAng) * numR;
       ctx.fillStyle = (num % 3 === 0) ? '#f97316' : '#e4e4e7';
-      ctx.fillText(String(num), 0, 0);
-      ctx.restore();
+      ctx.fillText(String(num), nx, ny);
     }
 
-    drawHand(((h % 12) * Math.PI) / 6 + (m * Math.PI) / 360, r * 0.44, 5, '#ffffff');
-    drawHand((m * Math.PI) / 30 + (s * Math.PI) / 1800, r * 0.60, 3.5, '#d4d4d8');
-    drawHand((s * Math.PI) / 30, r * 0.66, 1.8, '#f97316');
+    // Ponteiros via trigonometria
+    var hourAng = ((h % 12) * Math.PI) / 6 + (m * Math.PI) / 360;
+    var minAng = (m * Math.PI) / 30 + (s * Math.PI) / 1800;
+    var secAng = (s * Math.PI) / 30;
 
+    drawHandTrig(ctx, cx, cy, hourAng, r * 0.44, 5, '#ffffff');
+    drawHandTrig(ctx, cx, cy, minAng, r * 0.60, 3.5, '#d4d4d8');
+    drawHandTrig(ctx, cx, cy, secAng, r * 0.66, 1.8, '#f97316');
+
+    // Pino central
     ctx.beginPath();
-    ctx.arc(0, 0, 5, 0, 2 * Math.PI);
+    ctx.arc(cx, cy, 5, 0, 2 * Math.PI);
     ctx.fillStyle = '#f97316';
     ctx.fill();
-    ctx.restore();
   }
 
   function updateClocks() {
     var now = new Date();
     var brtDate = getZonedDate(now, 'America/Sao_Paulo');
-    document.getElementById('local-brt').textContent =
-      'Brasília (BRT): ' + pad(brtDate.getHours()) + ':' + pad(brtDate.getMinutes()) + ':' + pad(brtDate.getSeconds());
+    var brtEl = document.getElementById('local-brt');
+    if (brtEl) {
+      brtEl.textContent = 'Brasília (BRT): ' + pad(brtDate.getHours()) + ':' + pad(brtDate.getMinutes()) + ':' + pad(brtDate.getSeconds());
+    }
 
     var diasSemana = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
     var meses = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
 
     for (var idx = 0; idx < markets.length; idx++) {
-      var mkt = markets[idx];
-      var zoned = getZonedDate(now, mkt.tz);
-      var h = zoned.getHours();
-      var m = zoned.getMinutes();
-      var s = zoned.getSeconds();
-      var dow = zoned.getDay();
-      var isoToday = getIsoDate(zoned);
-      var isHoliday = isHolidayInList(isoToday, mkt.holidays);
-      var isWeekend = dow === 0 || dow === 6;
+      try {
+        var mkt = markets[idx];
+        var zoned = getZonedDate(now, mkt.tz);
+        var h = zoned.getHours();
+        var m = zoned.getMinutes();
+        var s = zoned.getSeconds();
+        var dow = zoned.getDay();
+        var isoToday = getIsoDate(zoned);
+        var isHoliday = isHolidayInList(isoToday, mkt.holidays);
+        var isWeekend = dow === 0 || dow === 6;
 
-      document.getElementById('time-' + mkt.id).textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
-      document.getElementById('date-' + mkt.id).textContent =
-        diasSemana[dow] + ', ' + pad(zoned.getDate()) + ' DE ' + meses[zoned.getMonth()];
+        document.getElementById('time-' + mkt.id).textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
+        document.getElementById('date-' + mkt.id).textContent =
+          diasSemana[dow] + ', ' + pad(zoned.getDate()) + ' DE ' + meses[zoned.getMonth()];
 
-      var isDay = h >= 6 && h < 18;
-      var badgeEl = document.getElementById('badge-' + mkt.id);
-      badgeEl.textContent = isDay ? '☀ DIA' : '☾ NOITE';
-      badgeEl.className = 'day-night-badge ' + (isDay ? 'is-day' : 'is-night');
+        var isDay = h >= 6 && h < 18;
+        var badgeEl = document.getElementById('badge-' + mkt.id);
+        badgeEl.textContent = isDay ? '☀ DIA' : '☾ NOITE';
+        badgeEl.className = 'day-night-badge ' + (isDay ? 'is-day' : 'is-night');
 
-      drawAnalogClock('canvas-' + mkt.id, h, m, s, isDay);
+        drawAnalogClock('canvas-' + mkt.id, h, m, s, isDay);
 
-      var curSec = h * 3600 + m * 60 + s;
-      var preSec = mkt.preOpen * 60;
-      var openSec = mkt.open * 60;
-      var closeSec = mkt.close * 60;
-      var afterSec = mkt.afterClose * 60;
+        var curSec = h * 3600 + m * 60 + s;
+        var preSec = mkt.preOpen * 60;
+        var openSec = mkt.open * 60;
+        var closeSec = mkt.close * 60;
+        var afterSec = mkt.afterClose * 60;
 
-      var mktEl = document.getElementById('mkt-' + mkt.id);
-      var cdEl = document.getElementById('cd-' + mkt.id);
-      var cardEl = document.getElementById('card-' + mkt.id);
+        var mktEl = document.getElementById('mkt-' + mkt.id);
+        var cdEl = document.getElementById('cd-' + mkt.id);
+        var cardEl = document.getElementById('card-' + mkt.id);
 
-      var status = '', cls = '', cdText = '', left = 0;
+        var status = '', cls = '', cdText = '', left = 0;
 
-      if (isHoliday) {
-        status = 'FERIADO • SEM PREGÃO';
-        cls = 'market-holiday';
-        left = secondsUntilNextOpen(now, mkt, curSec);
-        cdText = 'Abre em ' + formatDuration(left);
-      } else if (isWeekend) {
-        status = 'FECHADO (FIM DE SEMANA)';
-        cls = 'market-closed';
-        left = secondsUntilNextOpen(now, mkt, curSec);
-        cdText = 'Abre em ' + formatDuration(left);
-      } else if (curSec >= openSec && curSec < closeSec) {
-        status = 'MERCADO ABERTO';
-        cls = 'market-open';
-        left = closeSec - curSec;
-        cdText = 'Fecha em ' + formatDuration(left);
-      } else if (curSec >= preSec && curSec < openSec) {
-        status = 'PRÉ-MERCADO';
-        cls = 'market-pre';
-        left = openSec - curSec;
-        cdText = 'Abre em ' + formatDuration(left);
-      } else if (curSec >= closeSec && curSec < afterSec) {
-        status = 'AFTER-MARKET';
-        cls = 'market-after';
-        left = afterSec - curSec;
-        cdText = 'Encerra em ' + formatDuration(left);
-      } else {
-        status = 'MERCADO FECHADO';
-        cls = 'market-closed';
-        left = secondsUntilNextOpen(now, mkt, curSec);
-        cdText = 'Abre em ' + formatDuration(left);
-      }
+        if (isHoliday) {
+          status = 'FERIADO • SEM PREGÃO';
+          cls = 'market-holiday';
+          left = secondsUntilNextOpen(now, mkt, curSec);
+          cdText = 'Abre em ' + formatDuration(left);
+        } else if (isWeekend) {
+          status = 'FECHADO (FIM DE SEMANA)';
+          cls = 'market-closed';
+          left = secondsUntilNextOpen(now, mkt, curSec);
+          cdText = 'Abre em ' + formatDuration(left);
+        } else if (curSec >= openSec && curSec < closeSec) {
+          status = 'MERCADO ABERTO';
+          cls = 'market-open';
+          left = closeSec - curSec;
+          cdText = 'Fecha em ' + formatDuration(left);
+        } else if (curSec >= preSec && curSec < openSec) {
+          status = 'PRÉ-MERCADO';
+          cls = 'market-pre';
+          left = openSec - curSec;
+          cdText = 'Abre em ' + formatDuration(left);
+        } else if (curSec >= closeSec && curSec < afterSec) {
+          status = 'AFTER-MARKET';
+          cls = 'market-after';
+          left = afterSec - curSec;
+          cdText = 'Encerra em ' + formatDuration(left);
+        } else {
+          status = 'MERCADO FECHADO';
+          cls = 'market-closed';
+          left = secondsUntilNextOpen(now, mkt, curSec);
+          cdText = 'Abre em ' + formatDuration(left);
+        }
 
-      mktEl.textContent = status;
-      mktEl.className = 'market-badge ' + cls;
-      cdEl.textContent = cdText;
+        mktEl.textContent = status;
+        mktEl.className = 'market-badge ' + cls;
+        cdEl.textContent = cdText;
 
-      if (!isHoliday && !isWeekend && left <= 900 && left > 0) {
-        cardEl.className = 'card-cell card-alert-15';
-        cdEl.className = 'countdown-box countdown-urgent';
-      } else {
-        cardEl.className = 'card-cell';
-        cdEl.className = 'countdown-box';
-      }
+        if (!isHoliday && !isWeekend && left <= 900 && left > 0) {
+          cardEl.className = 'card-cell card-alert-15';
+          cdEl.className = 'countdown-box countdown-urgent';
+        } else {
+          cardEl.className = 'card-cell';
+          cdEl.className = 'countdown-box';
+        }
+      } catch (err) {}
     }
   }
 
@@ -568,3 +590,4 @@
 </div>
 </body>
 </html>
+
