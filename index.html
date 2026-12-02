@@ -321,10 +321,11 @@
 </footer>
 
 <script>
-  const markets = [
+  var markets = [
     {
       id: 'us',
-      tz: 'America/New_York',
+      baseOffset: -5,
+      dstRule: 'us',
       preOpen: 240,
       open: 570,
       close: 960,
@@ -333,7 +334,8 @@
     },
     {
       id: 'ca',
-      tz: 'America/Toronto',
+      baseOffset: -5,
+      dstRule: 'us',
       preOpen: 420,
       open: 570,
       close: 960,
@@ -342,7 +344,8 @@
     },
     {
       id: 'uk',
-      tz: 'Europe/London',
+      baseOffset: 0,
+      dstRule: 'uk',
       preOpen: 470,
       open: 480,
       close: 990,
@@ -351,7 +354,8 @@
     },
     {
       id: 'br',
-      tz: 'America/Sao_Paulo',
+      baseOffset: -3,
+      dstRule: 'none',
       preOpen: 585,
       open: 600,
       close: 1080,
@@ -360,40 +364,76 @@
     }
   ];
 
+  var diasSemana = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+  var mesesAno = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
 
   function formatDuration(sec) {
     if (sec < 0) sec = 0;
-    const h = Math.floor(sec / 3600);
-    const m = Math.floor((sec % 3600) / 60);
-    const s = sec % 60;
-    return `${pad(h)}h ${pad(m)}m ${pad(s)}s`;
+    var h = Math.floor(sec / 3600);
+    var m = Math.floor((sec % 3600) / 60);
+    var s = sec % 60;
+    return pad(h) + 'h ' + pad(m) + 'm ' + pad(s) + 's';
   }
 
-  function getIsoDateInTz(dateObj, tz) {
-    const parts = new Intl.DateTimeFormat('en-CA', {
-      timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit'
-    }).formatToParts(dateObj);
-    const y = parts.find(p => p.type === 'year').value;
-    const m = parts.find(p => p.type === 'month').value;
-    const d = parts.find(p => p.type === 'day').value;
-    return `${y}-${m}-${d}`;
+  function isDST(utcDate, rule) {
+    if (rule === 'none') return false;
+    var y = utcDate.getUTCFullYear();
+    if (rule === 'us') {
+      var mar1 = new Date(Date.UTC(y, 2, 1));
+      var secondSunMar = 1 + ((7 - mar1.getUTCDay()) % 7) + 7;
+      var startUS = Date.UTC(y, 2, secondSunMar, 7, 0, 0);
+      var nov1 = new Date(Date.UTC(y, 10, 1));
+      var firstSunNov = 1 + ((7 - nov1.getUTCDay()) % 7);
+      var endUS = Date.UTC(y, 10, firstSunNov, 6, 0, 0);
+      return utcDate.getTime() >= startUS && utcDate.getTime() < endUS;
+    }
+    if (rule === 'uk') {
+      var mar31 = new Date(Date.UTC(y, 2, 31));
+      var lastSunMar = 31 - mar31.getUTCDay();
+      var startUK = Date.UTC(y, 2, lastSunMar, 1, 0, 0);
+      var oct31 = new Date(Date.UTC(y, 9, 31));
+      var lastSunOct = 31 - oct31.getUTCDay();
+      var endUK = Date.UTC(y, 9, lastSunOct, 1, 0, 0);
+      return utcDate.getTime() >= startUK && utcDate.getTime() < endUK;
+    }
+    return false;
   }
 
-  function isNonTradingDay(dateObj, mkt) {
-    const zoned = new Date(dateObj.toLocaleString('en-US', { timeZone: mkt.tz }));
-    const dow = zoned.getDay();
+  function getZonedDate(now, mkt) {
+    var offset = mkt.baseOffset + (isDST(now, mkt.dstRule) ? 1 : 0);
+    return new Date(now.getTime() + offset * 3600000);
+  }
+
+  function getIsoFromZoned(zoned) {
+    var y = zoned.getUTCFullYear();
+    var m = pad(zoned.getUTCMonth() + 1);
+    var d = pad(zoned.getUTCDate());
+    return y + '-' + m + '-' + d;
+  }
+
+  function isHolidayCheck(holidays, iso) {
+    for (var i = 0; i < holidays.length; i++) {
+      if (holidays[i] === iso) return true;
+    }
+    return false;
+  }
+
+  function isNonTradingDay(now, mkt) {
+    var zoned = getZonedDate(now, mkt);
+    var dow = zoned.getUTCDay();
     if (dow === 0 || dow === 6) return true;
-    return mkt.holidays.includes(getIsoDateInTz(dateObj, mkt.tz));
+    return isHolidayCheck(mkt.holidays, getIsoFromZoned(zoned));
   }
 
   function secondsUntilNextOpen(now, mkt, curSec) {
-    const openSec = mkt.open * 60;
+    var openSec = mkt.open * 60;
     if (!isNonTradingDay(now, mkt) && curSec < openSec) {
       return openSec - curSec;
     }
-    for (let daysAhead = 1; daysAhead <= 10; daysAhead++) {
-      const futureDate = new Date(now.getTime() + daysAhead * 86400000);
+    for (var daysAhead = 1; daysAhead <= 10; daysAhead++) {
+      var futureDate = new Date(now.getTime() + daysAhead * 86400000);
       if (!isNonTradingDay(futureDate, mkt)) {
         return (daysAhead * 86400) - curSec + openSec;
       }
@@ -402,10 +442,10 @@
   }
 
   function drawAnalogClock(id, h, m, s, isDay) {
-    const canvas = document.getElementById(id);
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const r = canvas.width / 2;
+    var canvas = document.getElementById(id);
+    if (!canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext('2d');
+    var r = canvas.width / 2;
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.save();
@@ -419,8 +459,8 @@
     ctx.strokeStyle = isDay ? '#f97316' : '#3f3f46';
     ctx.stroke();
 
-    for (let i = 0; i < 60; i++) {
-      const ang = (i * Math.PI) / 30;
+    for (var i = 0; i < 60; i++) {
+      var ang = (i * Math.PI) / 30;
       ctx.save();
       ctx.rotate(ang);
       ctx.beginPath();
@@ -435,18 +475,18 @@
     ctx.font = 'bold ' + Math.round(r * 0.16) + 'px Arial, sans-serif';
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'center';
-    for (let num = 1; num <= 12; num++) {
-      const ang = (num * Math.PI) / 6;
+    for (var num = 1; num <= 12; num++) {
+      var angN = (num * Math.PI) / 6;
       ctx.save();
-      ctx.rotate(ang);
+      ctx.rotate(angN);
       ctx.translate(0, -r * 0.72);
-      ctx.rotate(-ang);
+      ctx.rotate(-angN);
       ctx.fillStyle = (num % 3 === 0) ? '#f97316' : '#e4e4e7';
       ctx.fillText(String(num), 0, 0);
       ctx.restore();
     }
 
-    const drawHand = (ang, len, w, col) => {
+    function drawHand(ang, len, w, col) {
       ctx.beginPath();
       ctx.lineWidth = w;
       ctx.lineCap = 'round';
@@ -456,7 +496,7 @@
       ctx.lineTo(0, -len);
       ctx.stroke();
       ctx.rotate(-ang);
-    };
+    }
 
     drawHand(((h % 12) * Math.PI) / 6 + (m * Math.PI) / 360, r * 0.44, 6, '#ffffff');
     drawHand((m * Math.PI) / 30 + (s * Math.PI) / 1800, r * 0.60, 4, '#d4d4d8');
@@ -470,43 +510,52 @@
   }
 
   function updateClocks() {
-    const now = new Date();
-    document.getElementById('local-brt').textContent =
-      'Brasília (BRT): ' + now.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+    var now = new Date();
+    var brtNow = new Date(now.getTime() - 3 * 3600000);
+    var brtEl = document.getElementById('local-brt');
+    if (brtEl) {
+      brtEl.textContent = 'Brasília (BRT): ' + pad(brtNow.getUTCHours()) + ':' + pad(brtNow.getUTCMinutes()) + ':' + pad(brtNow.getUTCSeconds());
+    }
 
-    markets.forEach(mkt => {
-      const zoned = new Date(now.toLocaleString('en-US', { timeZone: mkt.tz }));
-      const h = zoned.getHours();
-      const m = zoned.getMinutes();
-      const s = zoned.getSeconds();
-      const dow = zoned.getDay();
-      const isoToday = getIsoDateInTz(now, mkt.tz);
-      const isHoliday = mkt.holidays.includes(isoToday);
-      const isWeekend = dow === 0 || dow === 6;
+    for (var idx = 0; idx < markets.length; idx++) {
+      var mkt = markets[idx];
+      var zoned = getZonedDate(now, mkt);
+      var h = zoned.getUTCHours();
+      var m = zoned.getUTCMinutes();
+      var s = zoned.getUTCSeconds();
+      var dow = zoned.getUTCDay();
+      var isoToday = getIsoFromZoned(zoned);
+      var isHoliday = isHolidayCheck(mkt.holidays, isoToday);
+      var isWeekend = (dow === 0 || dow === 6);
 
-      document.getElementById('time-' + mkt.id).textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
-      document.getElementById('date-' + mkt.id).textContent = now.toLocaleDateString('pt-BR', {
-        timeZone: mkt.tz, weekday: 'short', day: '2-digit', month: 'short'
-      }).replace('.', '').toUpperCase();
+      var timeEl = document.getElementById('time-' + mkt.id);
+      if (timeEl) timeEl.textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
 
-      const isDay = h >= 6 && h < 18;
-      const badgeEl = document.getElementById('badge-' + mkt.id);
-      badgeEl.textContent = isDay ? '☀ DIA' : '☾ NOITE';
-      badgeEl.className = 'day-night-badge ' + (isDay ? 'is-day' : 'is-night');
+      var dateEl = document.getElementById('date-' + mkt.id);
+      if (dateEl) {
+        dateEl.textContent = diasSemana[dow] + ', ' + pad(zoned.getUTCDate()) + ' DE ' + mesesAno[zoned.getUTCMonth()];
+      }
+
+      var isDay = (h >= 6 && h < 18);
+      var badgeEl = document.getElementById('badge-' + mkt.id);
+      if (badgeEl) {
+        badgeEl.textContent = isDay ? '☀ DIA' : '☾ NOITE';
+        badgeEl.className = 'day-night-badge ' + (isDay ? 'is-day' : 'is-night');
+      }
 
       drawAnalogClock('canvas-' + mkt.id, h, m, s, isDay);
 
-      const curSec = h * 3600 + m * 60 + s;
-      const preSec = mkt.preOpen * 60;
-      const openSec = mkt.open * 60;
-      const closeSec = mkt.close * 60;
-      const afterSec = mkt.afterClose * 60;
+      var curSec = h * 3600 + m * 60 + s;
+      var preSec = mkt.preOpen * 60;
+      var openSec = mkt.open * 60;
+      var closeSec = mkt.close * 60;
+      var afterSec = mkt.afterClose * 60;
 
-      const mktEl = document.getElementById('mkt-' + mkt.id);
-      const cdEl = document.getElementById('cd-' + mkt.id);
-      const cardEl = document.getElementById('card-' + mkt.id);
+      var mktEl = document.getElementById('mkt-' + mkt.id);
+      var cdEl = document.getElementById('cd-' + mkt.id);
+      var cardEl = document.getElementById('card-' + mkt.id);
 
-      let status = '', cls = '', cdText = '', left = 0;
+      var status = '', cls = '', cdText = '', left = 0;
 
       if (isHoliday) {
         status = 'FERIADO • SEM PREGÃO';
@@ -540,28 +589,32 @@
         cdText = 'Abre em ' + formatDuration(left);
       }
 
-      mktEl.textContent = status;
-      mktEl.className = 'market-badge ' + cls;
-      cdEl.textContent = cdText;
-
-      if (!isHoliday && !isWeekend && left <= 900 && left > 0) {
-        cardEl.classList.add('card-alert-15');
-        cdEl.classList.add('countdown-urgent');
-      } else {
-        cardEl.classList.remove('card-alert-15');
-        cdEl.classList.remove('countdown-urgent');
+      if (mktEl) {
+        mktEl.textContent = status;
+        mktEl.className = 'market-badge ' + cls;
       }
-    });
+      if (cdEl) cdEl.textContent = cdText;
+
+      if (cardEl && cdEl) {
+        if (!isHoliday && !isWeekend && left <= 900 && left > 0) {
+          cardEl.className = 'clock-card card-alert-15';
+          cdEl.className = 'countdown-box countdown-urgent';
+        } else {
+          cardEl.className = 'clock-card';
+          cdEl.className = 'countdown-box';
+        }
+      }
+    }
   }
 
-  let shiftIndex = 0;
-  const shiftCoords = [[0, 0], [2, 1], [3, -1], [1, -2], [-2, -2], [-3, 1], [-1, 2], [2, -1]];
+  var shiftIndex = 0;
+  var shiftCoords = [[0, 0], [2, 1], [3, -1], [1, -2], [-2, -2], [-3, 1], [-1, 2], [2, -1]];
   function preventBurnIn() {
-    const wrapper = document.getElementById('screen-wrapper');
+    var wrapper = document.getElementById('screen-wrapper');
     if (!wrapper) return;
     shiftIndex = (shiftIndex + 1) % shiftCoords.length;
-    const [x, y] = shiftCoords[shiftIndex];
-    wrapper.style.transform = `translate(${x}px, ${y}px)`;
+    var xy = shiftCoords[shiftIndex];
+    wrapper.style.transform = 'translate(' + xy[0] + 'px, ' + xy[1] + 'px)';
   }
 
   updateClocks();
