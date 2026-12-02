@@ -7,7 +7,7 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
-    font-family: 'Segoe UI', Arial, sans-serif;
+    font-family: Arial, Helvetica, sans-serif;
     background-color: #080808;
     color: #ffffff;
     min-height: 100vh;
@@ -21,7 +21,6 @@
     flex-direction: column;
     justify-content: space-between;
     padding: 24px 36px;
-    gap: 20px;
     transition: transform 2s ease-in-out;
   }
   header {
@@ -30,14 +29,16 @@
     align-items: center;
     border-bottom: 1px solid #1e1e1e;
     padding-bottom: 14px;
+    margin-bottom: 20px;
   }
-  .brand-area { display: flex; align-items: center; gap: 20px; }
-  .logo-box { display: flex; align-items: center; gap: 12px; }
+  .brand-area { display: flex; align-items: center; }
+  .logo-box { display: flex; align-items: center; }
   .brand-text {
     font-size: 36px;
     font-weight: 900;
     letter-spacing: 6px;
     color: #f97316;
+    margin-left: 12px;
   }
   .tagline {
     font-size: 15px;
@@ -46,11 +47,11 @@
     letter-spacing: 1.5px;
     border-left: 1px solid #1e1e1e;
     padding-left: 16px;
+    margin-left: 20px;
   }
   .live-indicator {
     display: flex;
     align-items: center;
-    gap: 9px;
     background: #111111;
     border: 1px solid #1e1e1e;
     padding: 7px 15px;
@@ -65,18 +66,19 @@
     height: 9px;
     background-color: #f97316;
     border-radius: 50%;
+    margin-right: 9px;
   }
   .clocks-container {
     display: flex;
     flex-direction: row;
     justify-content: space-between;
-    gap: 20px;
     width: 100%;
     flex: 1;
     align-items: stretch;
   }
   .clock-card {
     flex: 1;
+    margin: 0 10px;
     background: #111111;
     border: 1px solid #1e1e1e;
     border-top: 4px solid #f97316;
@@ -88,6 +90,8 @@
     align-items: center;
     justify-content: space-between;
   }
+  .clock-card:first-child { margin-left: 0; }
+  .clock-card:last-child { margin-right: 0; }
   @keyframes pulseWarning {
     0% { border-color: #f97316; box-shadow: 0 0 8px rgba(249, 115, 22, 0.25); }
     50% { border-color: #facc15; box-shadow: 0 0 24px rgba(250, 204, 21, 0.75); }
@@ -101,13 +105,13 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
     margin-bottom: 4px;
   }
   .flag-icon {
     width: 34px;
     height: 23px;
     border-radius: 3px;
+    margin-right: 10px;
     flex-shrink: 0;
   }
   .country-title {
@@ -141,13 +145,14 @@
     color: #8e8e8e;
     margin-bottom: 12px;
   }
-  .badges-row { display: flex; flex-direction: column; gap: 8px; width: 100%; align-items: center; }
+  .badges-row { display: flex; flex-direction: column; width: 100%; align-items: center; }
   .day-night-badge {
     font-size: 13px;
     font-weight: 800;
     padding: 4px 14px;
     border-radius: 20px;
     text-transform: uppercase;
+    margin-bottom: 8px;
   }
   .is-day { background: #fef08a; color: #713f12; }
   .is-night { background: #1a1a1a; color: #fdba74; border: 1px solid #333333; }
@@ -159,6 +164,7 @@
     width: 94%;
     letter-spacing: 0.4px;
     text-transform: uppercase;
+    margin-bottom: 8px;
   }
   .market-open { background: #16a34a; color: #ffffff; }
   .market-pre { background: #d97706; color: #ffffff; }
@@ -188,7 +194,7 @@
     color: #666666;
     border-top: 1px solid #1e1e1e;
     padding-top: 12px;
-    margin-top: auto;
+    margin-top: 20px;
   }
 </style>
 </head>
@@ -219,7 +225,7 @@
   <!-- ESTADOS UNIDOS -->
   <div class="clock-card" id="card-us">
     <div class="country-header">
-      <svg class="flag-icon" viewBox="0 0 60 40">
+      <svg class="flag-icon" width="34" height="23" viewBox="0 0 60 40">
         <rect width="60" height="40" fill="#b22234"/>
         <path d="M0 4.6H60M0 10.8H60M0 16.9H60M0 23.1H60M0 29.2H60M0 35.4H60" stroke="#fff" stroke-width="3.1"/>
         <rect width="26" height="21.5" fill="#3c3b6e"/>
@@ -245,7 +251,7 @@
   <!-- CANADÁ (QUEBEC) -->
   <div class="clock-card" id="card-ca">
     <div class="country-header">
-      <svg class="flag-icon" viewBox="0 0 60 40">
+      <svg class="flag-icon" width="34" height="23" viewBox="0 0 60 40">
         <rect width="60" height="40" fill="#d80621"/>
         <rect x="15" width="30" height="40" fill="#ffffff"/>
         <path d="M30 7L32.5 14L38 13L35.5 18L40 20.5L34 23.5L35 27L30 25.5V33H29V25.5L24 27L25 23.5L19 20.5L23.5 18L21 13L26.5 14L30 7Z" fill="#d80621"/>
@@ -266,7 +272,7 @@
   <!-- REINO UNIDO -->
   <div class="clock-card" id="card-uk">
     <div class="country-header">
-      <svg class="flag-icon" viewBox="0 0 60 40">
+      <svg class="flag-icon" width="34" height="23" viewBox="0 0 60 40">
         <rect width="60" height="40" fill="#012169"/>
         <path d="M0 0L60 40M60 0L0 40" stroke="#ffffff" stroke-width="7"/>
         <path d="M0 0L60 40M60 0L0 40" stroke="#c8102e" stroke-width="4"/>
@@ -289,7 +295,7 @@
   <!-- BRASIL -->
   <div class="clock-card" id="card-br">
     <div class="country-header">
-      <svg class="flag-icon" viewBox="0 0 60 40">
+      <svg class="flag-icon" width="34" height="23" viewBox="0 0 60 40">
         <rect width="60" height="40" fill="#009c3b"/>
         <polygon points="30,4 55,20 30,36 5,20" fill="#ffdf00"/>
         <circle cx="30" cy="20" r="9.5" fill="#002776"/>
